@@ -26,12 +26,27 @@ from launch.actions import DeclareLaunchArgument
 def generate_launch_description():
     # 세대 폴더 — ALICE_GENERATION=alice_m2 면 params/alice_m2/, 그 외(빈 값 포함) params/alice_m1/ (파일 이름은 같다)
     gen = 'alice_m2' if os.environ.get('ALICE_GENERATION', '').strip() == 'alice_m2' else 'alice_m1'
-    return LaunchDescription([
+    params = os.path.join(get_package_share_directory("robot_localization"), 'params', gen, 'wio_ekf.yaml')
+    with open(params) as f:
+        cfg = yaml.safe_load(f)
+    ekf = cfg['ekf_filter_node']['ros__parameters']
+    nodes, override = [], {}
+    # 선택: 자이로 z 바이어스 추적기 (yaml 의 imu_bias_tracker.enabled, 없으면 꺼짐) — EKF 가 고친 IMU 를 읽는다
+    if (cfg.get('imu_bias_tracker') or {}).get('ros__parameters', {}).get('enabled', False):
+        override = {'imu0': ekf['imu0'] + '_bias_corrected'}
+        nodes.append(launch_ros.actions.Node(
+            package='robot_localization',
+            executable='imu_bias_tracker.py',
+            name='imu_bias_tracker',
+            output='screen',
+            parameters=[params, {'in_imu': ekf['imu0'], 'wheel_odom': ekf['odom0'], 'out_imu': override['imu0']}],
+        ))
+    return LaunchDescription(nodes + [
         launch_ros.actions.Node(
             package='robot_localization',
             executable='ekf_node',
             name='ekf_filter_node',
             output='screen',
-            parameters=[os.path.join(get_package_share_directory("robot_localization"), 'params', gen, 'wio_ekf.yaml')],
+            parameters=[params, override],
            ),
 ])
