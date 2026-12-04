@@ -334,6 +334,9 @@ install(
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
+# 선택 노드: EKF imu0 앞 자이로 z 바이어스 추적기 (wio_ekf.yaml imu_bias_tracker.enabled)
+install(PROGRAMS scripts/imu_bias_tracker.py DESTINATION lib/${PROJECT_NAME})
+
 install(TARGETS ${library_name}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
