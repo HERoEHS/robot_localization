@@ -46,6 +46,7 @@
   
   <exec_depend>rclcpp</exec_depend>
   <exec_depend>rmw_implementation</exec_depend>
+  <exec_depend>aeirobot_toolbox</exec_depend>   <!-- 세대 표(M2 계열 판정·설정 세대 폴더) — 런치 -->
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
